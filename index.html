@@ -161,7 +161,8 @@ for(let i=0;i<70;i++){
 // ネコの描画
 // =========================
 
-function drawCat(x,y,size,color="#fff0dc",face=true){
+
+function drawCat(x,y,size,color="#fff0dc",face=true,expression="normal"){
  ctx.save();
  ctx.translate(x,y);
 
@@ -202,7 +203,7 @@ function drawCat(x,y,size,color="#fff0dc",face=true){
  ctx.lineTo(size*.10,-size*.39);
  ctx.fill();
 
- // まるい顔
+ // ふわふわの顔
  ctx.fillStyle=color;
  ctx.beginPath();
  ctx.ellipse(0,0,size*.43,size*.39,0,0,Math.PI*2);
@@ -216,20 +217,45 @@ function drawCat(x,y,size,color="#fff0dc",face=true){
   ctx.ellipse(size*.25,size*.10,size*.09,size*.055,0,0,Math.PI*2);
   ctx.fill();
 
-  // きらきらした目
   ctx.fillStyle="#493b3b";
-  ctx.beginPath();
-  ctx.ellipse(-size*.15,-size*.04,size*.055,size*.09,0,0,Math.PI*2);
-  ctx.ellipse(size*.15,-size*.04,size*.055,size*.09,0,0,Math.PI*2);
-  ctx.fill();
 
-  ctx.fillStyle="white";
-  ctx.beginPath();
-  ctx.arc(-size*.16,-size*.075,size*.022,0,Math.PI*2);
-  ctx.arc(size*.14,-size*.075,size*.022,0,Math.PI*2);
-  ctx.fill();
+  if(expression==="sleepy"){
+   // 寝ぼけ顔
+   ctx.lineWidth=size*.035;
+   ctx.strokeStyle="#493b3b";
+   ctx.beginPath();
+   ctx.moveTo(-size*.21,-size*.03);
+   ctx.quadraticCurveTo(-size*.15,size*.03,-size*.09,-size*.03);
+   ctx.moveTo(size*.09,-size*.03);
+   ctx.quadraticCurveTo(size*.15,size*.03,size*.21,-size*.03);
+   ctx.stroke();
+  }else if(expression==="angry"){
+   // 怒り顔
+   ctx.beginPath();
+   ctx.moveTo(-size*.23,-size*.14);
+   ctx.lineTo(-size*.08,-size*.08);
+   ctx.moveTo(size*.23,-size*.14);
+   ctx.lineTo(size*.08,-size*.08);
+   ctx.stroke();
+   ctx.beginPath();
+   ctx.arc(-size*.15,-size*.02,size*.045,0,Math.PI*2);
+   ctx.arc(size*.15,-size*.02,size*.045,0,Math.PI*2);
+   ctx.fill();
+  }else{
+   // 大きな目
+   ctx.beginPath();
+   ctx.ellipse(-size*.15,-size*.04,size*.065,size*.105,0,0,Math.PI*2);
+   ctx.ellipse(size*.15,-size*.04,size*.065,size*.105,0,0,Math.PI*2);
+   ctx.fill();
 
-  // 鼻と口
+   ctx.fillStyle="white";
+   ctx.beginPath();
+   ctx.arc(-size*.17,-size*.08,size*.025,0,Math.PI*2);
+   ctx.arc(size*.13,-size*.08,size*.025,0,Math.PI*2);
+   ctx.fill();
+  }
+
+  // 鼻
   ctx.fillStyle="#e987a5";
   ctx.beginPath();
   ctx.moveTo(0,size*.10);
@@ -237,29 +263,26 @@ function drawCat(x,y,size,color="#fff0dc",face=true){
   ctx.lineTo(size*.045,size*.065);
   ctx.fill();
 
+  // 口
   ctx.strokeStyle="#604747";
   ctx.lineWidth=size*.025;
-  ctx.lineCap="round";
   ctx.beginPath();
-  ctx.moveTo(0,size*.10);
-  ctx.lineTo(-size*.035,size*.15);
-  ctx.moveTo(0,size*.10);
-  ctx.lineTo(size*.035,size*.15);
-  ctx.stroke();
-
-  // ひげ
-  ctx.strokeStyle="#a88b83";
-  ctx.lineWidth=1;
-  ctx.beginPath();
-  ctx.moveTo(-size*.22,size*.16);
-  ctx.lineTo(-size*.42,size*.12);
-  ctx.moveTo(size*.22,size*.16);
-  ctx.lineTo(size*.42,size*.12);
+  if(expression==="surprised"){
+   ctx.arc(0,size*.17,size*.055,0,Math.PI*2);
+  }else if(expression==="sleepy"){
+   ctx.moveTo(-size*.04,size*.17);
+   ctx.lineTo(size*.04,size*.17);
+  }else{
+   ctx.moveTo(0,size*.10);
+   ctx.lineTo(-size*.035,size*.15);
+   ctx.moveTo(0,size*.10);
+   ctx.lineTo(size*.035,size*.15);
+  }
   ctx.stroke();
  }
-
  ctx.restore();
 }
+
 
 
 // =========================
@@ -269,28 +292,45 @@ function createPlayer(){
  return {x:W/2,y:H-65,w:38,h:38,speed:6};
 }
 
+
 function drawPlayer(){
  if(!player)return;
  if(invincible>0&&Math.floor(frame/5)%2===0)return;
- drawCat(player.x,player.y,45,"#ffe18a");
+
+ // まるっこい白猫
+ drawCat(player.x,player.y,48,"#fffaf0",true,"normal");
 }
+
 
 // =========================
 // 敵ネコ
 // =========================
+
 function createEnemy(){
  const types=["zigzag","sine","dive","circle","swoop"];
  const type=types[Math.floor(Math.random()*types.length)];
  const x=35+Math.random()*(W-70);
 
+ const cats=[
+  {color:"#ffb17e",expression:"angry"},
+  {color:"#b7a0e8",expression:"sleepy"},
+  {color:"#f7f7f7",expression:"normal"},
+  {color:"#ff9fbd",expression:"surprised"},
+  {color:"#77717a",expression:"normal"}
+ ];
+ const cat=cats[Math.floor(Math.random()*cats.length)];
+
  enemies.push({
   x,y:-40,baseX:x,baseY:-40,
   w:34,h:34,type,
+  color:cat.color,
+  expression:cat.expression,
   t:0,phase:Math.random()*6,
   speed:1.3+stage*.22+Math.random()*.7,
   targetX:player.x
  });
 }
+
 
 function updateEnemies(dt){
  for(let i=enemies.length-1;i>=0;i--){
@@ -327,8 +367,9 @@ function updateEnemies(dt){
    if(t>60)e.x+=Math.sin(t*.18)*2*dt;
   }
 
-  e.x=Math.max(20,Math.min(W-20,e.x));
-  drawCat(e.x,e.y,35,"#ff8fba");
+  e.x=Math.max(20,Math.min(W-20,e.x))
+  drawCat(e.x,e.y,38,e.color,true,e.expression);
+
 
   if(e.y>H+40){
    enemies.splice(i,1);
@@ -371,7 +412,24 @@ function updateBoss(dt){
  if(boss.x>W-70||boss.x<70)boss.dir*=-1;
  boss.y=105+Math.sin(boss.t*.035)*28;
 
- drawCat(boss.x,boss.y,105,"#bd8bff");
+ 
+ // ふわふわ巨大ボス猫
+ ctx.save();
+ ctx.shadowColor="#d7a6ff";
+ ctx.shadowBlur=18;
+ drawCat(boss.x,boss.y,125,"#d8b4ff",true,"angry");
+ ctx.restore();
+
+ // 頭の上の王冠
+ ctx.fillStyle="#ffe17a";
+ ctx.beginPath();
+ ctx.moveTo(boss.x-25,boss.y-55);
+ ctx.lineTo(boss.x-20,boss.y-75);
+ ctx.lineTo(boss.x,boss.y-62);
+ ctx.lineTo(boss.x+20,boss.y-75);
+ ctx.lineTo(boss.x+25,boss.y-55);
+ ctx.fill();
+
 
  // ボスの体当たり予告
  if(Math.floor(boss.t)%170<2){
@@ -402,19 +460,47 @@ function updateBoss(dt){
  }
 }
 
+
 function defeatBoss(){
  if(!boss)return;
+
  boss=null;
  bossMode=false;
  particles=particles.filter(p=>!p.danger);
+
  score+=500*stage;
  life=Math.min(5,life+1);
  stage++;
  dodgeCount=0;
+
  $("bossBox").style.visibility="hidden";
  $("message").textContent="🎉 ボスをよけきった！次のステージへ！";
+
  updateUI();
- addParticles(W/2,120,35);
+
+ // 肉球・ハートのお祝い
+ for(let i=0;i<24;i++){
+  particles.push({
+   x:W/2,
+   y:130,
+   vx:(Math.random()-.5)*9,
+   vy:-Math.random()*8-2,
+   life:65+Math.random()*35,
+   danger:false,
+   heart:i%2===0
+  });
+ }
+
+ // 肉球の文字演出
+ particles.push({
+  x:W/2,
+  y:210,
+  vx:0,
+  vy:-1,
+  life:70,
+  danger:false,
+  message:"🐾 やったにゃ！"
+ });
 
  setTimeout(()=>{
   if(running){
@@ -422,6 +508,7 @@ function defeatBoss(){
   }
  },1200);
 }
+
 
 // =========================
 // 当たり判定
@@ -431,14 +518,30 @@ function collision(a,b){
  Math.abs(a.y-b.y)<((a.h||10)+(b.h||10))*.43;
 }
 
+
 function damagePlayer(){
  if(invincible>0||!running)return;
+
  life--;
  invincible=100;
+
  addParticles(player.x,player.y,15);
+
+ // びっくり演出
+ particles.push({
+  x:player.x,
+  y:player.y-45,
+  vx:0,
+  vy:-1,
+  life:55,
+  danger:false,
+  message:"にゃっ！"
+ });
+
  updateUI();
  if(life<=0)endGame();
 }
+
 
 // =========================
 // 星・危険物・演出
@@ -454,14 +557,26 @@ function addParticles(x,y,count=10){
  }
 }
 
+
 function updateParticles(dt){
  for(let i=particles.length-1;i>=0;i--){
   const p=particles[i];
+
   p.x+=p.vx*dt;
   p.y+=p.vy*dt;
   p.life-=dt;
 
-  if(p.danger){
+  if(p.message){
+   ctx.save();
+   ctx.font="bold 24px sans-serif";
+   ctx.textAlign="center";
+   ctx.fillStyle="#ff6599";
+   ctx.strokeStyle="white";
+   ctx.lineWidth=5;
+   ctx.strokeText(p.message,p.x,p.y);
+   ctx.fillText(p.message,p.x,p.y);
+   ctx.restore();
+  }else if(p.danger){
    ctx.fillStyle="#ffdf68";
    ctx.beginPath();
    ctx.arc(p.x,p.y,8,0,Math.PI*2);
@@ -472,15 +587,28 @@ function updateParticles(dt){
     damagePlayer();
    }
   }else{
-   ctx.fillStyle="#ffe58a";
+   ctx.save();
    ctx.globalAlpha=Math.max(0,p.life/40);
-   ctx.fillRect(p.x,p.y,5,5);
-   ctx.globalAlpha=1;
+   ctx.fillStyle=p.heart?"#ff76a7":"#ffe58a";
+
+   if(p.heart){
+    ctx.font="22px sans-serif";
+    ctx.textAlign="center";
+    ctx.fillText("♥",p.x,p.y);
+   }else{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,4,0,Math.PI*2);
+    ctx.fill();
+   }
+   ctx.restore();
   }
 
-  if(p.life<=0||p.y>H+20)particles.splice(i,1);
+  if(p.life<=0||p.y>H+20){
+   particles.splice(i,1);
+  }
  }
 }
+
 
 
 function drawBackground(dt){
