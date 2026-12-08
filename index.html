@@ -97,6 +97,17 @@ input{
  <button class="ctrl" id="right">▶</button>
 </div>
 
+<div>
+ <button id="soundToggle" style="
+  border:0;border-radius:12px;
+  padding:9px 18px;margin:5px;
+  background:#fff0bd;color:#72533e;
+  font-size:15px;font-weight:bold;">
+  🔊 音 ON
+ </button>
+</div>
+
+
 <div id="message">左右に動いて敵ネコをよけよう！</div>
 
 <div id="overlay">
@@ -147,7 +158,125 @@ let invincible=0;
 let moveLeft=false,moveRight=false;
 let pointerDown=false;
 let saved=false;
-let audio=null;
+
+let audioCtx=null;
+let bgmTimer=null;
+let bgmStep=0;
+let bgmBoss=false;
+let soundEnabled=true;
+
+function initAudio(){
+ if(!audioCtx){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  audioCtx=new AC();
+ }
+ if(audioCtx.state==="suspended"){
+  audioCtx.resume();
+ }
+}
+
+function playTone(freq,duration=0.12,type="sine",volume=0.08){
+ if(!soundEnabled)return;
+ initAudio();
+ if(!audioCtx)return;
+
+ const osc=audioCtx.createOscillator();
+ const gain=audioCtx.createGain();
+
+ osc.type=type;
+ osc.frequency.setValueAtTime(freq,audioCtx.currentTime);
+
+ gain.gain.setValueAtTime(volume,audioCtx.currentTime);
+ gain.gain.exponentialRampToValueAtTime(
+  0.001,audioCtx.currentTime+duration
+ );
+
+ osc.connect(gain);
+ gain.connect(audioCtx.destination);
+
+ osc.start();
+ osc.stop(audioCtx.currentTime+duration);
+}
+
+function playSE(name){
+ if(!soundEnabled)return;
+
+ const sounds={
+  start:[660,880],
+  hit:[180,110],
+  boss:[220,330,440],
+  clear:[523,659,784,1047],
+  gameover:[440,330,220]
+ };
+
+ const notes=sounds[name];
+ if(!notes)return;
+
+ notes.forEach((n,i)=>{
+  setTimeout(()=>{
+   playTone(n,0.16,"triangle",0.09);
+  },i*110);
+ });
+}
+
+function startBGM(boss=false){
+ initAudio();
+ if(!audioCtx)return;
+
+ bgmBoss=boss;
+ bgmStep=0;
+
+ if(bgmTimer)clearInterval(bgmTimer);
+
+ const normal=[
+  523,659,784,659,587,698,784,698,
+  523,659,880,784,659,587,523,587
+ ];
+
+ const bossMusic=[
+  220,220,330,220,262,262,392,330,
+  220,330,440,392,330,262,220,196
+ ];
+
+ bgmTimer=setInterval(()=>{
+  if(!running||!soundEnabled)return;
+
+  const notes=bgmBoss?bossMusic:normal;
+  const note=notes[bgmStep%notes.length];
+
+  playTone(note,bgmBoss?0.17:0.22,
+   bgmBoss?"sawtooth":"triangle",
+   bgmBoss?0.035:0.025);
+
+  if(bgmStep%4===0){
+   playTone(bgmBoss?110:262,0.12,"sine",0.025);
+  }
+
+  bgmStep++;
+ },260);
+}
+
+function stopBGM(){
+ if(bgmTimer){
+  clearInterval(bgmTimer);
+  bgmTimer=null;
+ }
+}
+
+function toggleSound(){
+ soundEnabled=!soundEnabled;
+
+ $("soundToggle").textContent=
+  soundEnabled?"🔊 音 ON":"🔇 音 OFF";
+
+ if(soundEnabled&&running){
+  startBGM(bossMode);
+ }
+ if(!soundEnabled){
+  stopBGM();
+ }
+}
 
 for(let i=0;i<70;i++){
  stars.push({
@@ -390,6 +519,10 @@ function updateEnemies(dt){
 // =========================
 function spawnBoss(){
  bossMode=true;
+ 
+playSE("boss");
+startBGM(true);
+
  enemies=[];
  bossTimer=0;
  bossMaxTime=Math.max(480,900-stage*25);
@@ -496,6 +629,10 @@ function defeatBoss(){
 
  boss=null;
  bossMode=false;
+ 
+playSE("clear");
+startBGM(false);
+
  particles=particles.filter(p=>!p.danger);
 
  score+=500*stage;
@@ -553,6 +690,9 @@ function damagePlayer(){
  if(invincible>0||!running)return;
 
  life--;
+ 
+playSE("hit");
+
  invincible=100;
 
  addParticles(player.x,player.y,15);
@@ -781,6 +921,11 @@ function startGame(){
  if(running)return;
 
  running=true;
+ 
+initAudio();
+playSE("start");
+startBGM(false);
+
  saved=false;
  score=0;
  life=3;
@@ -858,6 +1003,10 @@ function loop(now){
 function endGame(){
  if(!running)return;
  running=false;
+ 
+stopBGM();
+playSE("gameover");
+
  cancelAnimationFrame(raf);
 
  $("title").textContent="ゲームオーバー！";
@@ -959,6 +1108,8 @@ holdButton("left",()=>moveLeft=true,()=>moveLeft=false);
 holdButton("right",()=>moveRight=true,()=>moveRight=false);
 
 $("start").addEventListener("click",startGame);
+
+$("soundToggle").addEventListener("click",toggleSound);
 
 canvas.addEventListener("pointerdown",e=>{
  if(!running)return;
