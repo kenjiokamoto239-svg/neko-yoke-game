@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ねこをよけろ！</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff5e9;font-family:sans-serif;text-align:center;color:#55443c;touch-action:manipulation}
+h1{margin:18px 0 8px;color:#ff8b70}
+.info{display:flex;justify-content:space-around;font-size:20px;font-weight:bold;margin:12px}
+#game{position:relative;width:94vw;max-width:420px;height:60vh;max-height:550px;min-height:380px;margin:auto;background:#dff5e9;border:5px solid #a7d8c2;border-radius:22px;overflow:hidden}
+#cat{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:48px;z-index:2}
+.obstacle{position:absolute;top:-50px;font-size:36px}
+#message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#ffffffd9;font-size:23px;font-weight:bold;z-index:5;padding:20px}
+button{border:0;border-radius:30px;background:#ff987e;color:white;padding:14px 28px;font-size:19px;font-weight:bold;margin:10px}
+.controls{display:flex;justify-content:center;gap:35px;margin:12px}
+.controls button{width:110px}
+</style>
+</head>
+<body>
+<h1>🐱 ねこをよけろ！</h1>
+<div class="info">
+<div>⭐ <span id="score">0</span></div>
+<div>⏱ <span id="time">30</span>秒</div>
+</div>
+<div id="game">
+<div id="cat">🐱</div>
+<div id="message">
+<div>🐾 ねこをよけろ！</div>
+<p>落ちてくる障害物をよけよう！</p>
+<button id="start">ゲームスタート</button>
+</div>
+</div>
+<div class="controls">
+<button id="left">⬅ 左</button>
+<button id="right">右 ➡</button>
+</div>
+<p>左右のボタンでネコを動かそう！</p>
+<script>
+const game=document.getElementById("game");
+const cat=document.getElementById("cat");
+const message=document.getElementById("message");
+const scoreText=document.getElementById("score");
+const timeText=document.getElementById("time");
+let x=50,score=0,time=30,playing=false,items=[],timer,spawn;
+function move(dir){
+ if(!playing)return;
+ x=Math.max(8,Math.min(92,x+dir*12));
+ cat.style.left=x+"%";
+}
+document.getElementById("left").onclick=()=>move(-1);
+document.getElementById("right").onclick=()=>move(1);
+function start(){
+ clearInterval(timer);clearInterval(spawn);
+ items.forEach(o=>o.el.remove());items=[];
+ x=50;score=0;time=30;playing=true;
+ cat.style.left=x+"%";
+ scoreText.textContent=score;
+ timeText.textContent=time;
+ message.style.display="none";
+ spawn=setInterval(createItem,700);
+ timer=setInterval(()=>{
+  time--;timeText.textContent=time;
+  if(time<=0)end();
+ },1000);
+}
+function createItem(){
+ if(!playing)return;
+ const el=document.createElement("div");
+ el.className="obstacle";
+ el.textContent=["🪨","🍎","🌵","💣"][Math.floor(Math.random()*4)];
+ el.style.left=(8+Math.random()*84)+"%";
+ game.appendChild(el);
+ items.push({el,y:-45});
+}
+function end(){
+ playing=false;clearInterval(timer);clearInterval(spawn);
+ message.innerHTML=`<div>🎉 ゲーム終了！</div><p>スコア：${score}点</p><button onclick="start()">もう一度遊ぶ</button>`;
+ message.style.display="flex";
+}
+function loop(){
+ if(playing){
+  items.forEach(o=>{
+   o.y+=4+score*0.015;
+   o.el.style.top=o.y+"px";
+   const a=o.el.getBoundingClientRect();
+   const b=cat.getBoundingClientRect();
+   if(a.bottom>b.top+8&&a.top<b.bottom&&a.right>b.left+8&&a.left<b.right-8){
+    end();
+   }
+   if(o.y>game.clientHeight){
+    score++;scoreText.textContent=score;
+    o.el.remove();o.dead=true;
+   }
+  });
+  items=items.filter(o=>!o.dead);
+ }
+ requestAnimationFrame(loop);
+}
+document.getElementById("start").onclick=start;
+loop();
+</script>
+</body>
+</html>
