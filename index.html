@@ -3,20 +3,22 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
 <title>ねこをよけろ！</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff5e9;font-family:sans-serif;text-align:center;color:#55443c;touch-action:manipulation}
-h1{margin:18px 0 8px;color:#ff8b70}
+h1{margin:16px 0;color:#ff8b70}
 .info{display:flex;justify-content:space-around;font-size:20px;font-weight:bold;margin:12px}
-#game{position:relative;width:94vw;max-width:420px;height:60vh;max-height:550px;min-height:380px;margin:auto;background:#dff5e9;border:5px solid #a7d8c2;border-radius:22px;overflow:hidden}
+#game{position:relative;width:94vw;max-width:420px;height:55vh;max-height:530px;min-height:370px;margin:auto;background:#dff5e9;border:5px solid #a7d8c2;border-radius:22px;overflow:hidden}
 #cat{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:48px;z-index:2}
 .obstacle{position:absolute;top:-50px;font-size:36px}
-#message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#ffffffd9;font-size:23px;font-weight:bold;z-index:5;padding:20px}
-button{border:0;border-radius:30px;background:#ff987e;color:white;padding:14px 28px;font-size:19px;font-weight:bold;margin:10px}
+#message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#ffffffed;font-size:21px;font-weight:bold;z-index:5;padding:12px}
+button{border:0;border-radius:30px;background:#ff987e;color:white;padding:13px 24px;font-size:18px;font-weight:bold;margin:7px}
+#ranking{font-size:14px;line-height:1.8;background:#fff;border-radius:14px;padding:8px 18px;margin:5px 0;min-width:210px}
 .controls{display:flex;justify-content:center;gap:35px;margin:12px}
 .controls button{width:110px}
+.small{font-size:14px;color:#8b7770}
 </style>
 </head>
 <body>
@@ -29,7 +31,8 @@ button{border:0;border-radius:30px;background:#ff987e;color:white;padding:14px 2
 <div id="cat">🐱</div>
 <div id="message">
 <div>🐾 ねこをよけろ！</div>
-<p>落ちてくる障害物をよけよう！</p>
+<p>障害物をよけてハイスコアを目指そう！</p>
+<div>🏆 自己ベスト：<span id="best">0</span>点</div>
 <button id="start">ゲームスタート</button>
 </div>
 </div>
@@ -37,14 +40,30 @@ button{border:0;border-radius:30px;background:#ff987e;color:white;padding:14px 2
 <button id="left">⬅ 左</button>
 <button id="right">右 ➡</button>
 </div>
-<p>左右のボタンでネコを動かそう！</p>
+<p class="small">左右のボタンでネコを動かそう！</p>
+<h2>🏆 ランキング TOP5</h2>
+<div id="ranking"></div>
 <script>
 const game=document.getElementById("game");
 const cat=document.getElementById("cat");
 const message=document.getElementById("message");
 const scoreText=document.getElementById("score");
 const timeText=document.getElementById("time");
+const bestText=document.getElementById("best");
+const rankingBox=document.getElementById("ranking");
 let x=50,score=0,time=30,playing=false,items=[],timer,spawn;
+let records=[];
+try{records=JSON.parse(localStorage.getItem("nekoRecords")||"[]");}catch(e){records=[];}
+function saveRecords(){
+ localStorage.setItem("nekoRecords",JSON.stringify(records));
+}
+function showRanking(){
+ rankingBox.innerHTML=records.length?
+ records.slice(0,5).map((v,i)=>`${["🥇","🥈","🥉","4位","5位"][i]}　${v}点`).join("<br>"):
+ "まだ記録がありません";
+ bestText.textContent=records.length?records[0]:0;
+}
+showRanking();
 function move(dir){
  if(!playing)return;
  x=Math.max(8,Math.min(92,x+dir*12));
@@ -76,8 +95,20 @@ function createItem(){
  items.push({el,y:-45});
 }
 function end(){
- playing=false;clearInterval(timer);clearInterval(spawn);
- message.innerHTML=`<div>🎉 ゲーム終了！</div><p>スコア：${score}点</p><button onclick="start()">もう一度遊ぶ</button>`;
+ if(!playing)return;
+ playing=false;
+ clearInterval(timer);clearInterval(spawn);
+ records.push(score);
+ records.sort((a,b)=>b-a);
+ records=records.slice(0,5);
+ saveRecords();
+ showRanking();
+ const best=records[0]||0;
+ message.innerHTML=`<div>🎉 ゲーム終了！</div>
+ <p>今回のスコア：${score}点</p>
+ <p>🏆 自己ベスト：${best}点</p>
+ <p>${score===best?"✨ ベスト記録更新！":"次は記録更新を目指そう！"}</p>
+ <button onclick="start()">もう一度遊ぶ</button>`;
  message.style.display="flex";
 }
 function loop(){
