@@ -3,79 +3,155 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
-<title>ねこをよけろ！</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ねこをよけろ！DX</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff5e9;font-family:sans-serif;text-align:center;color:#55443c;touch-action:manipulation}
-h1{margin:16px 0;color:#ff8b70}
-.info{display:flex;justify-content:space-around;font-size:20px;font-weight:bold;margin:12px}
-#game{position:relative;width:94vw;max-width:420px;height:55vh;max-height:530px;min-height:370px;margin:auto;background:#dff5e9;border:5px solid #a7d8c2;border-radius:22px;overflow:hidden}
-#cat{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:48px;z-index:2}
-.obstacle{position:absolute;top:-50px;font-size:36px}
-#message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#ffffffed;font-size:21px;font-weight:bold;z-index:5;padding:12px}
-button{border:0;border-radius:30px;background:#ff987e;color:white;padding:13px 24px;font-size:18px;font-weight:bold;margin:7px}
-#ranking{font-size:14px;line-height:1.8;background:#fff;border-radius:14px;padding:8px 18px;margin:5px auto;max-width:340px}
-.controls{display:flex;justify-content:center;gap:35px;margin:12px}
-.controls button{width:110px}
-.small{font-size:14px;color:#8b7770}
-input{font-size:16px;padding:10px;border:2px solid #ffc1ad;border-radius:12px;width:180px;text-align:center}
+body{
+ margin:0;padding:10px;background:#fff5e9;
+ font-family:sans-serif;text-align:center;color:#55443c;
+ touch-action:manipulation;
+}
+h1{color:#ff8b70;margin:8px}
+.info{
+ display:flex;justify-content:space-around;
+ font-size:17px;font-weight:bold;margin:10px auto;
+ max-width:430px;flex-wrap:wrap;gap:8px;
+}
+#game{
+ position:relative;width:100%;max-width:420px;
+ height:min(65vh,530px);min-height:390px;
+ margin:auto;background:#dff5e9;
+ border:5px solid #a7d8c2;border-radius:22px;
+ overflow:hidden;touch-action:none;
+}
+canvas{width:100%;height:100%;display:block}
+#message{
+ position:absolute;inset:0;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;background:#ffffffed;
+ font-size:19px;font-weight:bold;z-index:5;padding:15px;
+}
+button{
+ border:0;border-radius:30px;background:#ff987e;
+ color:white;padding:12px 20px;font-size:17px;
+ font-weight:bold;margin:5px;touch-action:manipulation;
+}
+button:active{transform:scale(.95)}
+.controls{
+ display:flex;justify-content:center;gap:12px;
+ margin:12px auto;max-width:420px;
+}
+.controls button{flex:1;max-width:115px;font-size:21px}
+#attack{background:#a68be0}
+#sound{background:#7bbda3}
+.small{font-size:13px;color:#8b7770}
+input{
+ font-size:16px;padding:10px;border:2px solid #ffc1ad;
+ border-radius:12px;width:180px;text-align:center;
+}
+#ranking,#localRanking{
+ font-size:14px;line-height:1.8;background:white;
+ border-radius:14px;padding:10px;margin:8px auto;
+ max-width:340px;
+}
 </style>
 </head>
 <body>
-<h1>🐱 ねこをよけろ！</h1>
+
+<h1>🐱 ねこをよけろ！DX</h1>
 
 <div class="info">
-<div>⭐ <span id="score">0</span></div>
-<div>⏱ <span id="time">30</span>秒</div>
+ <div>⭐ <span id="score">0</span></div>
+ <div>⏱ <span id="time">30</span>秒</div>
+ <div>❤️ <span id="life">3</span></div>
+ <div>⚡ Lv.<span id="level">1</span></div>
 </div>
 
 <div id="game">
-<div id="cat">🐱</div>
-<div id="message">
-<div>🐾 ねこをよけろ！</div>
-<p>障害物をよけてハイスコアを目指そう！</p>
-<div>🏆 自己ベスト：<span id="best">0</span>点</div>
-<button id="start">ゲームスタート</button>
-</div>
+ <canvas id="canvas"></canvas>
+ <div id="message">
+  <div style="font-size:36px">🐱🐾</div>
+  <div>ねこをよけろ！DX</div>
+  <p>障害物を避けて、敵ネコを倒せ！</p>
+  <p>⭐アイテムを集めて高得点を狙おう！</p>
+  <p>🏆 自己ベスト：<span id="best">0</span>点</p>
+  <button id="start">ゲームスタート！</button>
+ </div>
 </div>
 
 <div class="controls">
-<button id="left">⬅ 左</button>
-<button id="right">右 ➡</button>
+ <button id="left">⬅ 左</button>
+ <button id="attack">🐾攻撃</button>
+ <button id="right">右 ➡</button>
 </div>
 
-<p class="small">左右のボタンでネコを動かそう！</p>
+<button id="sound">🔊 BGM ON</button>
 
-<h2>🐾 ニックネーム</h2>
-<input id="nickname" maxlength="12" placeholder="名前を入力" value="ねこさん">
+<p class="small">
+ 左右で移動！攻撃ボタンで敵ネコを撃退！<br>
+ アイテムを拾って生き残ろう！
+</p>
 
-<h2>🌍 オンラインランキング TOP10</h2>
-<p class="small" id="onlineStatus">ランキングを読み込み中...</p>
+<h3>🐾 ニックネーム</h3>
+<input id="nickname" maxlength="12" value="ねこさん">
+
+<h3>🌍 オンラインランキング TOP10</h3>
+<p class="small" id="onlineStatus">ランキング読み込み中...</p>
 <div id="ranking">読み込み中...</div>
 
-<h2>🏆 自分の記録 TOP5</h2>
+<h3>🏆 自分の記録 TOP5</h3>
 <div id="localRanking"></div>
 
 <script>
+// ============================
+// 設定・ランキング
+// ============================
+
 const SUPABASE_URL="https://svldhucomfbrwqrotral.supabase.co";
 const SUPABASE_KEY="sb_publishable_mGhPfK18QgGOTG2BaO9Udg_0vXZrIgQ";
 
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
 const game=document.getElementById("game");
-const cat=document.getElementById("cat");
-const message=document.getElementById("message");
+
 const scoreText=document.getElementById("score");
 const timeText=document.getElementById("time");
-const bestText=document.getElementById("best");
-const rankingBox=document.getElementById("localRanking");
-const onlineBox=document.getElementById("ranking");
-const onlineStatus=document.getElementById("onlineStatus");
+const lifeText=document.getElementById("life");
+const levelText=document.getElementById("level");
+const message=document.getElementById("message");
 
-let x=50,score=0,time=30,playing=false,items=[],timer,spawn;
+let W=420,H=530;
+let playing=false;
+let score=0;
+let time=30;
+let life=3;
+let level=1;
+let elapsed=0;
+
+let player={x:210,y:465,w:42,h:42};
+let obstacles=[];
+let enemies=[];
+let bullets=[];
+let enemyBullets=[];
+let powerups=[];
+let effects=[];
+
+let obstacleTimer=0;
+let enemyTimer=0;
+let itemTimer=0;
+let shootTimer=0;
+let damageCooldown=0;
+let shieldTime=0;
+let slowTime=0;
+let animationId=0;
+let lastFrame=0;
+
 let records=[];
 
 try{
  records=JSON.parse(localStorage.getItem("nekoRecords")||"[]");
+ if(!Array.isArray(records))records=[];
 }catch(e){records=[];}
 
 function saveRecords(){
@@ -83,15 +159,25 @@ function saveRecords(){
 }
 
 function showLocalRanking(){
- rankingBox.innerHTML=records.length?
+ const box=document.getElementById("localRanking");
+ box.innerHTML=records.length?
  records.slice(0,5).map((v,i)=>
  `${["🥇","🥈","🥉","4位","5位"][i]}　${v}点`
  ).join("<br>"):"まだ記録がありません";
- bestText.textContent=records.length?records[0]:0;
+
+ document.getElementById("best").textContent=records[0]||0;
 }
 
+showLocalRanking();
+
+// ============================
+// オンラインランキング
+// ============================
 
 async function loadOnlineRanking(){
+ const box=document.getElementById("ranking");
+ const status=document.getElementById("onlineStatus");
+
  try{
   const response=await fetch(
    SUPABASE_URL+"/rest/v1/scores?select=nickname,score&order=score.desc,created_at.asc&limit=10",
@@ -103,38 +189,31 @@ async function loadOnlineRanking(){
    }
   );
 
-  const body=await response.text();
-  console.log("ランキング取得:",response.status,body);
+  if(!response.ok)throw new Error("取得失敗");
 
-  if(!response.ok){
-   onlineStatus.textContent="取得エラー "+response.status;
-   onlineBox.textContent=body;
-   return;
-  }
+  const data=await response.json();
+  box.innerHTML="";
 
-  const data=JSON.parse(body);
-  onlineBox.innerHTML="";
-
-  if(data.length===0){
-   onlineBox.textContent="まだランキング記録がありません";
+  if(!data.length){
+   box.textContent="まだ記録がありません";
   }else{
-   data.forEach((item,i)=>{
+   data.forEach((v,i)=>{
     const row=document.createElement("div");
-    row.textContent=`${i+1}位　${item.nickname}　${item.score}点`;
-    onlineBox.appendChild(row);
+    row.textContent=`${i+1}位　${v.nickname}　${v.score}点`;
+    box.appendChild(row);
    });
   }
 
-  onlineStatus.textContent="🌍 最新ランキング";
+  status.textContent="🌍 最新ランキング";
  }catch(e){
-  onlineStatus.textContent="通信エラー";
-  onlineBox.textContent=String(e);
+  status.textContent="ランキングを読み込めません";
+  box.textContent="通信を確認してください";
  }
 }
 
-
 async function submitOnlineScore(value){
- const nickname=document.getElementById("nickname").value.trim()||"ねこさん";
+ const nickname=
+ document.getElementById("nickname").value.trim()||"ねこさん";
 
  try{
   const response=await fetch(
@@ -156,105 +235,686 @@ async function submitOnlineScore(value){
 
   if(!response.ok)throw new Error("投稿失敗");
 
-  onlineStatus.textContent="🎉 ランキングに登録しました！";
+  document.getElementById("onlineStatus").textContent=
+  "🎉 ランキング登録成功！";
+
   await loadOnlineRanking();
+
  }catch(e){
-  onlineStatus.textContent="スコアを送信できませんでした";
+  document.getElementById("onlineStatus").textContent=
+  "スコアを送信できませんでした";
  }
 }
 
-showLocalRanking();
 loadOnlineRanking();
+
+// ============================
+// BGM・効果音
+// ============================
+
+let audioContext=null;
+let musicTimer=null;
+let soundOn=true;
+let musicStep=0;
+
+function initAudio(){
+ if(!audioContext){
+  audioContext=new (window.AudioContext||window.webkitAudioContext)();
+ }
+ if(audioContext.state==="suspended"){
+  audioContext.resume();
+ }
+}
+
+function tone(freq,duration,type="sine",volume=.08){
+ if(!soundOn||!audioContext)return;
+
+ const osc=audioContext.createOscillator();
+ const gain=audioContext.createGain();
+
+ osc.type=type;
+ osc.frequency.value=freq;
+ gain.gain.setValueAtTime(volume,audioContext.currentTime);
+ gain.gain.exponentialRampToValueAtTime(
+  .001,audioContext.currentTime+duration
+ );
+
+ osc.connect(gain);
+ gain.connect(audioContext.destination);
+ osc.start();
+ osc.stop(audioContext.currentTime+duration);
+}
+
+function startMusic(){
+ initAudio();
+ stopMusic();
+
+ const melody=[392,494,587,494,440,523,659,523,
+               392,494,587,698,659,587,494,440];
+
+ musicTimer=setInterval(()=>{
+  if(!playing||!soundOn)return;
+
+  const n=melody[musicStep%melody.length];
+  tone(n,.17,"triangle",.035);
+
+  if(musicStep%4===0){
+   tone(n/2,.22,"sine",.025);
+  }
+
+  musicStep++;
+ },220);
+}
+
+function stopMusic(){
+ if(musicTimer){
+  clearInterval(musicTimer);
+  musicTimer=null;
+ }
+}
+
+document.getElementById("sound").onclick=()=>{
+ soundOn=!soundOn;
+ document.getElementById("sound").textContent=
+ soundOn?"🔊 BGM ON":"🔇 BGM OFF";
+
+ if(soundOn&&playing)startMusic();
+ if(!soundOn)stopMusic();
+};
+
+function soundItem(){
+ tone(880,.12,"sine");
+ setTimeout(()=>tone(1175,.15,"sine"),100);
+}
+
+function soundDamage(){
+ tone(130,.35,"sawtooth",.09);
+}
+
+function soundAttack(){
+ tone(600,.08,"square",.04);
+}
+
+function soundEnemy(){
+ tone(220,.12,"triangle",.06);
+}
+
+// ============================
+// 画面サイズ
+// ============================
+
+function resize(){
+ const rect=game.getBoundingClientRect();
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+
+ W=420;
+ H=530;
+
+ canvas.width=W*dpr;
+ canvas.height=H*dpr;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+resize();
+window.addEventListener("resize",resize);
+
+// ============================
+// ゲーム開始
+// ============================
+
+function start(){
+ cancelAnimationFrame(animationId);
+
+ score=0;
+ time=30;
+ life=3;
+ level=1;
+ elapsed=0;
+
+ player.x=W/2;
+
+ obstacles=[];
+ enemies=[];
+ bullets=[];
+ enemyBullets=[];
+ powerups=[];
+ effects=[];
+
+ obstacleTimer=0;
+ enemyTimer=1;
+ itemTimer=3;
+ shootTimer=0;
+ damageCooldown=0;
+ shieldTime=0;
+ slowTime=0;
+
+ musicStep=0;
+ playing=true;
+ lastFrame=0;
+
+ updateUI();
+
+ message.style.display="none";
+
+ initAudio();
+ startMusic();
+
+ animationId=requestAnimationFrame(loop);
+}
+
+// ============================
+// UI更新
+// ============================
+
+function updateUI(){
+ scoreText.textContent=score;
+ timeText.textContent=time;
+ lifeText.textContent=life;
+ levelText.textContent=level;
+}
+
+// ============================
+// 移動
+// ============================
 
 function move(dir){
  if(!playing)return;
- x=Math.max(8,Math.min(92,x+dir*12));
- cat.style.left=x+"%";
+ player.x+=dir*32;
+ player.x=Math.max(25,Math.min(W-25,player.x));
 }
 
 document.getElementById("left").onclick=()=>move(-1);
 document.getElementById("right").onclick=()=>move(1);
 
-function start(){
- clearInterval(timer);
- clearInterval(spawn);
- items.forEach(o=>o.el.remove());
- items=[];
- x=50;score=0;time=30;playing=true;
- cat.style.left=x+"%";
- scoreText.textContent=score;
- timeText.textContent=time;
- message.style.display="none";
- spawn=setInterval(createItem,700);
+// 押し続けても移動できる
+let holdMove=0;
+let holdTimer=null;
 
- timer=setInterval(()=>{
-  time--;
-  timeText.textContent=time;
-  if(time<=0)end();
- },1000);
+function stopMove(){
+ clearInterval(holdTimer);
+ holdTimer=null;
+ holdMove=0;
 }
 
-function createItem(){
+function startMove(dir){
+ stopMove();
+ move(dir);
+ holdMove=dir;
+ holdTimer=setInterval(()=>move(holdMove),130);
+}
+
+["left","right"].forEach(id=>{
+ const btn=document.getElementById(id);
+ btn.addEventListener("touchstart",e=>{
+  e.preventDefault();
+  startMove(id==="left"?-1:1);
+ },{passive:false});
+
+ btn.addEventListener("touchend",stopMove);
+ btn.addEventListener("touchcancel",stopMove);
+});
+
+// ============================
+// プレイヤー攻撃
+// ============================
+
+function attack(){
  if(!playing)return;
- const el=document.createElement("div");
- el.className="obstacle";
- el.textContent=["🪨","🍎","🌵","💣"][Math.floor(Math.random()*4)];
- el.style.left=(8+Math.random()*84)+"%";
- game.appendChild(el);
- items.push({el,y:-45});
+
+ bullets.push({
+  x:player.x,
+  y:player.y-25,
+  speed:9
+ });
+
+ soundAttack();
 }
+
+document.getElementById("attack").onclick=attack;
+
+// ============================
+// 敵・障害物・アイテム生成
+// ============================
+
+function createObstacle(){
+ const types=["🪨","🌵","💣","🍎"];
+
+ obstacles.push({
+  x:30+Math.random()*(W-60),
+  y:-40,
+  emoji:types[Math.floor(Math.random()*types.length)],
+  speed:2.5+level*.45
+ });
+}
+
+function createEnemy(){
+ enemies.push({
+  x:35+Math.random()*(W-70),
+  y:-50,
+  speed:1.2+level*.18,
+  shoot:1+Math.random()
+ });
+ soundEnemy();
+}
+
+function createPowerup(){
+ const types=["⭐","🛡","🐟"];
+
+ powerups.push({
+  x:30+Math.random()*(W-60),
+  y:-35,
+  type:types[Math.floor(Math.random()*types.length)],
+  speed:2.5
+ });
+}
+
+// ============================
+// 敵の攻撃
+// ============================
+
+function enemyShoot(enemy){
+ enemyBullets.push({
+  x:enemy.x,
+  y:enemy.y+15,
+  speed:3.5+level*.3
+ });
+}
+
+// ============================
+// 当たり判定
+// ============================
+
+function hit(a,b,r=22){
+ return Math.abs(a.x-b.x)<r &&
+        Math.abs(a.y-b.y)<r;
+}
+
+function damage(){
+ if(damageCooldown>0)return;
+
+ if(shieldTime>0){
+  return;
+ }
+
+ life--;
+ damageCooldown=1.2;
+ soundDamage();
+
+ effects.push({
+  x:player.x,y:player.y,
+  text:"💥",life:.5
+ });
+
+ updateUI();
+
+ if(life<=0){
+  end();
+ }
+}
+
+// ============================
+// アイテム取得
+// ============================
+
+function getPowerup(item){
+ if(item.type==="⭐"){
+  score+=100;
+  effects.push({
+   x:player.x,y:player.y,
+   text:"+100⭐",life:.8
+  });
+ }
+
+ if(item.type==="🛡"){
+  shieldTime=5;
+  effects.push({
+   x:player.x,y:player.y,
+   text:"無敵！",life:.8
+  });
+ }
+
+ if(item.type==="🐟"){
+  slowTime=5;
+  effects.push({
+   x:player.x,y:player.y,
+   text:"スロー！",life:.8
+  });
+ }
+
+ soundItem();
+ updateUI();
+}
+
+// ============================
+// ゲーム更新
+// ============================
+
+function update(dt){
+ if(!playing)return;
+
+ elapsed+=dt;
+
+ // 5秒ごとに難易度アップ
+ level=Math.min(10,1+Math.floor(elapsed/5));
+
+ // 時間経過
+ time=Math.max(0,30-Math.floor(elapsed));
+
+ if(time<=0){
+  end();
+  return;
+ }
+
+ const slow=slowTime>0?.55:1;
+
+ shieldTime=Math.max(0,shieldTime-dt);
+ slowTime=Math.max(0,slowTime-dt);
+ damageCooldown=Math.max(0,damageCooldown-dt);
+
+ // 出現間隔も徐々に短縮
+ obstacleTimer-=dt;
+ enemyTimer-=dt;
+ itemTimer-=dt;
+ shootTimer-=dt;
+
+ if(obstacleTimer<=0){
+  createObstacle();
+  obstacleTimer=Math.max(.28,.85-level*.055);
+ }
+
+ if(enemyTimer<=0){
+  createEnemy();
+  enemyTimer=Math.max(1.1,4.5-level*.25);
+ }
+
+ if(itemTimer<=0){
+  createPowerup();
+  itemTimer=5+Math.random()*3;
+ }
+
+ // 障害物
+ obstacles.forEach(o=>{
+  o.y+=o.speed*slow*dt*60;
+
+  if(hit(o,player,29)){
+   o.dead=true;
+   damage();
+  }
+
+  if(o.y>H+40){
+   o.dead=true;
+   score+=10;
+  }
+ });
+
+ obstacles=obstacles.filter(o=>!o.dead);
+
+ // 敵ネコ
+ enemies.forEach(e=>{
+  e.y+=e.speed*slow*dt*60;
+  e.shoot-=dt;
+
+  // プレイヤーを狙って攻撃
+  if(e.shoot<=0&&e.y>0&&e.y<H-100){
+   enemyShoot(e);
+   e.shoot=Math.max(.7,2.1-level*.1);
+  }
+
+  if(hit(e,player,30)){
+   e.dead=true;
+   damage();
+  }
+
+  if(e.y>H+40)e.dead=true;
+ });
+
+ enemies=enemies.filter(e=>!e.dead);
+
+ // 敵の弾
+ enemyBullets.forEach(b=>{
+  b.y+=b.speed*slow*dt*60;
+
+  if(hit(b,player,25)){
+   b.dead=true;
+   damage();
+  }
+
+  if(b.y>H+20)b.dead=true;
+ });
+
+ enemyBullets=enemyBullets.filter(b=>!b.dead);
+
+ // プレイヤーの攻撃
+ bullets.forEach(b=>{
+  b.y-=b.speed*dt*60;
+
+  enemies.forEach(e=>{
+   if(!e.dead&&hit(b,e,30)){
+    e.dead=true;
+    b.dead=true;
+    score+=50;
+
+    effects.push({
+     x:e.x,y:e.y,
+     text:"💥+50",life:.6
+    });
+
+    tone(700,.1,"square",.05);
+   }
+  });
+
+  if(b.y<0)b.dead=true;
+ });
+
+ bullets=bullets.filter(b=>!b.dead);
+ enemies=enemies.filter(e=>!e.dead);
+
+ // アイテム
+ powerups.forEach(p=>{
+  p.y+=p.speed*slow*dt*60;
+
+  if(hit(p,player,30)){
+   getPowerup(p);
+   p.dead=true;
+  }
+
+  if(p.y>H+30)p.dead=true;
+ });
+
+ powerups=powerups.filter(p=>!p.dead);
+
+ // 演出
+ effects.forEach(e=>{
+  e.life-=dt;
+  e.y-=dt*25;
+ });
+
+ effects=effects.filter(e=>e.life>0);
+
+ updateUI();
+}
+
+// ============================
+// 画面描画
+// ============================
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+
+ // 背景
+ ctx.fillStyle="#dff5e9";
+ ctx.fillRect(0,0,W,H);
+
+ // 背景の模様
+ ctx.fillStyle="#c9eadb";
+
+ for(let i=0;i<12;i++){
+  const y=(i*60+(elapsed*30)%60);
+  ctx.beginPath();
+  ctx.arc((i%3)*150+30,y,3,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // 障害物
+ obstacles.forEach(o=>{
+  ctx.font="35px sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText(o.emoji,o.x,o.y);
+ });
+
+ // 敵ネコ
+ enemies.forEach(e=>{
+  ctx.font="40px sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText("🐈",e.x,e.y);
+ });
+
+ // 敵の肉球弾
+ enemyBullets.forEach(b=>{
+  ctx.font="23px sans-serif";
+  ctx.fillText("🐾",b.x,b.y);
+ });
+
+ // 自分の攻撃
+ bullets.forEach(b=>{
+  ctx.font="25px sans-serif";
+  ctx.fillText("🐾",b.x,b.y);
+ });
+
+ // アイテム
+ powerups.forEach(p=>{
+  ctx.font="32px sans-serif";
+  ctx.fillText(p.type,p.x,p.y);
+ });
+
+ // プレイヤー
+ ctx.font="44px sans-serif";
+ ctx.textAlign="center";
+
+ if(damageCooldown>0&&Math.floor(elapsed*15)%2===0){
+  ctx.globalAlpha=.35;
+ }
+
+ if(shieldTime>0){
+  ctx.beginPath();
+  ctx.arc(player.x,player.y-12,32,0,Math.PI*2);
+  ctx.strokeStyle="#65aaff";
+  ctx.lineWidth=4;
+  ctx.stroke();
+ }
+
+ ctx.fillText("🐱",player.x,player.y);
+
+ ctx.globalAlpha=1;
+
+ // 演出
+ effects.forEach(e=>{
+  ctx.globalAlpha=Math.min(1,e.life*2);
+  ctx.font="22px sans-serif";
+  ctx.fillStyle="#ff795e";
+  ctx.fillText(e.text,e.x,e.y);
+ });
+
+ ctx.globalAlpha=1;
+
+ // スロー・無敵表示
+ ctx.font="14px sans-serif";
+ ctx.textAlign="left";
+ ctx.fillStyle="#55443c";
+
+ if(shieldTime>0){
+  ctx.fillText("🛡 無敵 "+shieldTime.toFixed(1),10,25);
+ }
+
+ if(slowTime>0){
+  ctx.fillText("🐟 スロー "+slowTime.toFixed(1),10,45);
+ }
+}
+
+// ============================
+// メインループ
+// ============================
+
+function loop(timestamp){
+ if(!playing)return;
+
+ if(!lastFrame)lastFrame=timestamp;
+
+ const dt=Math.min((timestamp-lastFrame)/1000,.05);
+ lastFrame=timestamp;
+
+ update(dt);
+ draw();
+
+ if(playing){
+  animationId=requestAnimationFrame(loop);
+ }
+}
+
+// ============================
+// ゲーム終了
+// ============================
 
 function end(){
  if(!playing)return;
+
  playing=false;
- clearInterval(timer);
- clearInterval(spawn);
+ stopMusic();
 
  records.push(score);
  records.sort((a,b)=>b-a);
  records=records.slice(0,5);
+
  saveRecords();
  showLocalRanking();
 
  submitOnlineScore(score);
 
  const best=records[0]||0;
+
  message.innerHTML=`
- <div>🎉 ゲーム終了！</div>
- <p>今回のスコア：${score}点</p>
- <p>🏆 自己ベスト：${best}点</p>
- <p>${score===best?"✨ ベスト記録更新！":"次は記録更新を目指そう！"}</p>
- <button onclick="start()">もう一度遊ぶ</button>`;
+  <div style="font-size:35px">🎉🐱</div>
+  <div>ゲーム終了！</div>
+  <p>今回のスコア：${score}点</p>
+  <p>🏆 自己ベスト：${best}点</p>
+  <p>${score>=best?"✨ ベスト記録更新！":"次こそ記録更新！"}</p>
+  <button id="restart">もう一度遊ぶ</button>
+ `;
+
  message.style.display="flex";
+
+ document.getElementById("restart").onclick=start;
 }
 
-function loop(){
- if(playing){
-  items.forEach(o=>{
-   o.y+=4+score*0.015;
-   o.el.style.top=o.y+"px";
-   const a=o.el.getBoundingClientRect();
-   const b=cat.getBoundingClientRect();
-
-   if(a.bottom>b.top+8&&a.top<b.bottom&&
-      a.right>b.left+8&&a.left<b.right-8){
-    end();
-   }
-
-   if(o.y>game.clientHeight){
-    score++;
-    scoreText.textContent=score;
-    o.el.remove();
-    o.dead=true;
-   }
-  });
-  items=items.filter(o=>!o.dead);
- }
- requestAnimationFrame(loop);
-}
+// ============================
+// スタート
+// ============================
 
 document.getElementById("start").onclick=start;
-loop();
+
+// スマホの画面スワイプ移動
+let touchX=null;
+
+canvas.addEventListener("touchstart",e=>{
+ touchX=e.touches[0].clientX;
+},{passive:true});
+
+canvas.addEventListener("touchmove",e=>{
+ if(touchX===null||!playing)return;
+
+ const now=e.touches[0].clientX;
+ const diff=now-touchX;
+
+ if(Math.abs(diff)>12){
+  move(diff>0?1:-1);
+  touchX=now;
+ }
+},{passive:true});
+
+canvas.addEventListener("touchend",()=>{
+ touchX=null;
+},{passive:true});
+
 </script>
 </body>
 </html>
