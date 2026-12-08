@@ -90,6 +90,7 @@ function showLocalRanking(){
  bestText.textContent=records.length?records[0]:0;
 }
 
+
 async function loadOnlineRanking(){
  try{
   const response=await fetch(
@@ -102,28 +103,35 @@ async function loadOnlineRanking(){
    }
   );
 
-  if(!response.ok)throw new Error("読み込み失敗");
+  const body=await response.text();
+  console.log("ランキング取得:",response.status,body);
 
-  const data=await response.json();
+  if(!response.ok){
+   onlineStatus.textContent="取得エラー "+response.status;
+   onlineBox.textContent=body;
+   return;
+  }
 
+  const data=JSON.parse(body);
   onlineBox.innerHTML="";
+
   if(data.length===0){
    onlineBox.textContent="まだランキング記録がありません";
   }else{
    data.forEach((item,i)=>{
     const row=document.createElement("div");
-    row.textContent=
-     ["🥇","🥈","🥉"][i]||`${i+1}位`+"　";
-    row.textContent+=` ${item.nickname}　${item.score}点`;
+    row.textContent=`${i+1}位　${item.nickname}　${item.score}点`;
     onlineBox.appendChild(row);
    });
   }
+
   onlineStatus.textContent="🌍 最新ランキング";
  }catch(e){
-  onlineStatus.textContent="ランキングを読み込めませんでした";
-  onlineBox.textContent="通信を確認して再読み込みしてください";
+  onlineStatus.textContent="通信エラー";
+  onlineBox.textContent=String(e);
  }
 }
+
 
 async function submitOnlineScore(value){
  const nickname=document.getElementById("nickname").value.trim()||"ねこさん";
