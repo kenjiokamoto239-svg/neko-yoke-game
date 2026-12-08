@@ -3,63 +3,64 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ねこをよけろ！DX</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#17152d;color:white;
+ margin:0;background:#211b3b;color:white;
  font-family:system-ui,sans-serif;text-align:center;
  touch-action:none;overflow:hidden;
 }
-h1{font-size:25px;margin:10px 0 5px;color:#ffe58a}
+h1{font-size:25px;color:#ffe58a;margin:8px}
 #info{
- display:flex;justify-content:space-around;gap:5px;
- max-width:500px;margin:8px auto;font-weight:bold;
+ display:flex;justify-content:center;gap:7px;
+ margin:8px auto;width:min(96vw,480px)
 }
-.stat{background:#302b50;border-radius:12px;padding:8px 10px;flex:1}
+.stat{background:#3b315e;border-radius:12px;padding:9px;flex:1;font-weight:bold}
 #game{
- display:block;margin:auto;background:#201d3d;
- width:min(96vw,480px);height:min(64vh,600px);
- border:3px solid #7566a9;border-radius:15px;
+ display:block;width:min(96vw,480px);
+ height:min(62vh,580px);margin:auto;
+ background:#282044;border:3px solid #8d79bd;
+ border-radius:14px;touch-action:none
 }
-#bossInfo{height:22px;margin:5px auto;width:min(90vw,400px)}
-#bossBar{height:13px;background:#493d5c;border-radius:10px;overflow:hidden}
-#bossHp{height:100%;width:100%;background:#ff537a;transition:width .1s}
+#bossBox{width:min(90vw,400px);margin:5px auto;height:18px}
+#bossBar{height:12px;background:#51415e;border-radius:10px;overflow:hidden}
+#bossHp{height:100%;width:100%;background:#ff628b}
 #controls{
- width:min(96vw,480px);margin:8px auto;
- display:flex;justify-content:space-between;align-items:center;
+ width:min(96vw,480px);margin:9px auto;
+ display:flex;justify-content:space-between
 }
 .ctrl{
- border:0;border-radius:50%;width:76px;height:76px;
- background:#7664b5;color:white;font-size:28px;font-weight:bold;
- touch-action:none;
+ width:85px;height:70px;border:0;border-radius:18px;
+ background:#7665b1;color:white;font-size:30px;
+ font-weight:bold;touch-action:none
 }
-#attack{background:#ed6484;width:88px;height:88px}
-#message{font-size:13px;color:#ddd;margin:4px}
+#message{font-size:13px;color:#ffe8a7;margin:4px}
 #overlay{
- position:fixed;inset:0;background:#100e20dd;
+ position:fixed;inset:0;background:#100c20eF;
  display:flex;align-items:center;justify-content:center;
- padding:20px;z-index:5;
+ padding:15px;z-index:10
 }
 .panel{
- background:#30294f;border:2px solid #8c79c5;
- border-radius:20px;padding:24px;width:min(90vw,380px);
+ background:#3a305b;border:2px solid #a18ad5;
+ border-radius:22px;padding:22px;width:min(92vw,380px)
 }
 .panel h2{color:#ffe58a}
-button{
- cursor:pointer;
-}
 .mainbtn{
- background:#ffca61;color:#342344;border:0;border-radius:15px;
- padding:14px 28px;font-size:19px;font-weight:bold;margin:8px;
+ border:0;border-radius:14px;background:#ffcf6a;
+ color:#38264c;padding:14px 25px;font-size:19px;
+ font-weight:bold;margin:10px
 }
 input{
- width:90%;padding:12px;border-radius:10px;
- border:0;font-size:16px;margin:8px;
+ width:90%;padding:12px;border:0;border-radius:10px;
+ font-size:16px;margin:8px
 }
-#ranking{text-align:left;font-size:13px;max-height:130px;overflow:auto}
-.small{font-size:12px;color:#ccc}
+#ranking{
+ text-align:left;font-size:13px;max-height:110px;
+ overflow:auto;margin-top:10px
+}
+.small{font-size:12px;color:#ddd}
 </style>
 </head>
 <body>
@@ -72,8 +73,7 @@ input{
  <div class="stat">STAGE <span id="stage">1</span></div>
 </div>
 
-<div id="bossInfo">
- <div id="bossLabel">BOSS HP</div>
+<div id="bossBox">
  <div id="bossBar"><div id="bossHp"></div></div>
 </div>
 
@@ -81,191 +81,154 @@ input{
 
 <div id="controls">
  <button class="ctrl" id="left">◀</button>
- <button class="ctrl" id="attack">🔥</button>
  <button class="ctrl" id="right">▶</button>
 </div>
-<div id="message">左右に移動して敵を倒そう！ 🔥で攻撃</div>
+
+<div id="message">左右に動いて敵ネコをよけよう！</div>
 
 <div id="overlay">
  <div class="panel">
   <h2 id="title">🐱 ねこをよけろ！DX</h2>
-  <p id="description">敵ネコを倒してボスに挑戦！<br>ボスを倒すと次のステージへ！</p>
-  <input id="nickname" maxlength="10" placeholder="ニックネーム（ランキング用）">
+  <p id="description">
+   敵ネコをよけてスコアを稼ごう！<br>
+   ボスの攻撃もよけきれるかな？
+  </p>
+  <input id="nickname" maxlength="10" placeholder="ニックネーム">
   <br>
   <button class="mainbtn" id="start">ゲームスタート！</button>
   <div id="ranking">ランキング読み込み中...</div>
-  <p class="small">移動：左右ボタン・画面タッチ<br>攻撃：🔥ボタン</p>
+  <p class="small">左右ボタン、または画面を左右にスライドして操作</p>
  </div>
 </div>
 
 <script>
 "use strict";
 
-// ==============================
-// Supabase設定
-// ==============================
-const SUPABASE_URL = "https://svldhucomfbrwqrotral.supabase.co";
-const SUPABASE_KEY = "sb_publishable_mGhPfK18QgGOTG2BaO9Udg_0vXZrIgQ";
+// =========================
+// Supabase
+// =========================
+const SUPABASE_URL="https://svldhucomfbrwqrotral.supabase.co";
+const SUPABASE_KEY="sb_publishable_mGhPfK18QgGOTG2BaO9Udg_0vXZrIgQ";
 
-// ==============================
+// =========================
 // 基本設定
-// ==============================
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+// =========================
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const W=480,H=600;
+const $=id=>document.getElementById(id);
 
-const W = canvas.width;
-const H = canvas.height;
+let running=false;
+let score=0,life=3,stage=1;
+let frame=0,lastTime=0,raf=0;
+let player=null;
+let enemies=[];
+let stars=[];
+let particles=[];
+let boss=null;
+let bossMode=false;
+let bossTimer=0;
+let bossMaxTime=900;
+let dodgeCount=0;
+let invincible=0;
+let moveLeft=false,moveRight=false;
+let pointerDown=false;
+let saved=false;
+let audio=null;
 
-const $ = id => document.getElementById(id);
-
-let running = false;
-let gameOver = false;
-let score = 0;
-let life = 3;
-let stage = 1;
-let kills = 0;
-let boss = null;
-let bossMode = false;
-let player = null;
-let enemies = [];
-let bullets = [];
-let enemyBullets = [];
-let items = [];
-let particles = [];
-let stars = [];
-let frame = 0;
-let lastTime = 0;
-let animationId = 0;
-let invincible = 0;
-let slowTimer = 0;
-let attackCooldown = 0;
-let moveLeft = false;
-let moveRight = false;
-let pointerDown = false;
-let audio = null;
-let audioGain = null;
-let saved = false;
-
-for(let i=0;i<65;i++){
+for(let i=0;i<70;i++){
  stars.push({
-  x:Math.random()*W,
-  y:Math.random()*H,
-  speed:0.5+Math.random()*2,
+  x:Math.random()*W,y:Math.random()*H,
+  speed:.5+Math.random()*1.7,
   size:1+Math.random()*2
  });
 }
 
-// ==============================
-// 音楽
-// ==============================
-function startMusic(){
- try{
-  if(!audio){
-   audio = new (window.AudioContext||window.webkitAudioContext)();
-   audioGain = audio.createGain();
-   audioGain.gain.value=0.035;
-   audioGain.connect(audio.destination);
-  }
-  if(audio.state==="suspended") audio.resume();
-  playMusicNote();
- }catch(e){}
-}
-function playMusicNote(){
- if(!running||!audio)return;
- const notes=[262,330,392,330,294,349,440,349];
- const osc=audio.createOscillator();
- const gain=audio.createGain();
- osc.type="triangle";
- osc.frequency.value=notes[Math.floor(frame/25)%notes.length];
- gain.gain.setValueAtTime(0.0001,audio.currentTime);
- gain.gain.exponentialRampToValueAtTime(0.15,audio.currentTime+0.03);
- gain.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+0.22);
- osc.connect(gain);gain.connect(audioGain);
- osc.start();osc.stop(audio.currentTime+0.23);
- setTimeout(()=>{if(running)playMusicNote()},240);
-}
-function stopMusic(){
- if(audioGain)audioGain.gain.value=0;
+// =========================
+// ネコの描画
+// =========================
+function drawCat(x,y,size,color="#ff9bc5",face=true){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.fillStyle=color;
+
+ // 耳
+ ctx.beginPath();
+ ctx.moveTo(-size*.30,-size*.18);
+ ctx.lineTo(-size*.40,-size*.62);
+ ctx.lineTo(-size*.04,-size*.38);
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.moveTo(size*.30,-size*.18);
+ ctx.lineTo(size*.40,-size*.62);
+ ctx.lineTo(size*.04,-size*.38);
+ ctx.fill();
+
+ // 顔
+ ctx.beginPath();
+ ctx.arc(0,0,size*.43,0,Math.PI*2);
+ ctx.fill();
+
+ // 目と口
+ if(face){
+  ctx.fillStyle="#fff";
+  ctx.beginPath();
+  ctx.ellipse(-size*.15,-size*.04,size*.065,size*.10,0,0,Math.PI*2);
+  ctx.ellipse(size*.15,-size*.04,size*.065,size*.10,0,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#392344";
+  ctx.beginPath();
+  ctx.arc(-size*.15,-size*.04,size*.035,0,Math.PI*2);
+  ctx.arc(size*.15,-size*.04,size*.035,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#ef799e";
+  ctx.beginPath();
+  ctx.arc(0,size*.12,size*.045,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.strokeStyle="#392344";
+  ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.moveTo(0,size*.15);
+  ctx.lineTo(-size*.04,size*.22);
+  ctx.moveTo(0,size*.15);
+  ctx.lineTo(size*.04,size*.22);
+  ctx.stroke();
+ }
+ ctx.restore();
 }
 
-// ==============================
+// =========================
 // プレイヤー
-// ==============================
-function makePlayer(){
- return {x:W/2,y:H-85,w:38,h:42,speed:5.5};
+// =========================
+function createPlayer(){
+ return {x:W/2,y:H-65,w:38,h:38,speed:6};
 }
 
 function drawPlayer(){
  if(!player)return;
- ctx.save();
- if(invincible>0 && Math.floor(frame/5)%2===0)ctx.globalAlpha=.4;
- ctx.fillStyle="#ffe18a";
- ctx.beginPath();
- ctx.moveTo(player.x,player.y-22);
- ctx.lineTo(player.x-22,player.y+18);
- ctx.lineTo(player.x+22,player.y+18);
- ctx.closePath();ctx.fill();
-
- ctx.fillStyle="#fff";
- ctx.beginPath();
- ctx.arc(player.x-7,player.y-2,4,0,Math.PI*2);
- ctx.arc(player.x+7,player.y-2,4,0,Math.PI*2);
- ctx.fill();
- ctx.fillStyle="#33264b";
- ctx.beginPath();
- ctx.arc(player.x-7,player.y-2,2,0,Math.PI*2);
- ctx.arc(player.x+7,player.y-2,2,0,Math.PI*2);
- ctx.fill();
- ctx.restore();
+ if(invincible>0&&Math.floor(frame/5)%2===0)return;
+ drawCat(player.x,player.y,45,"#ffe18a");
 }
 
-// ==============================
+// =========================
 // 敵ネコ
-// ==============================
+// =========================
 function createEnemy(){
- const types=["zigzag","sine","dive","swoop","drift"];
+ const types=["zigzag","sine","dive","circle","swoop"];
  const type=types[Math.floor(Math.random()*types.length)];
  const x=35+Math.random()*(W-70);
- enemies.push({
-  x,y:-35,baseX:x,baseY:-35,
-  w:34,h:34,
-  type,
-  t:0,
-  speed:1.3+stage*.18+Math.random(),
-  phase:Math.random()*6,
-  hp:1,
-  diveDone:false
- });
-}
 
-function drawCat(x,y,size,color="#ff8cba"){
- ctx.save();
- ctx.translate(x,y);
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.arc(0,0,size*.42,0,Math.PI*2);
- ctx.fill();
- ctx.beginPath();
- ctx.moveTo(-size*.3,-size*.18);
- ctx.lineTo(-size*.38,-size*.62);
- ctx.lineTo(-size*.05,-size*.35);
- ctx.fill();
- ctx.beginPath();
- ctx.moveTo(size*.3,-size*.18);
- ctx.lineTo(size*.38,-size*.62);
- ctx.lineTo(size*.05,-size*.35);
- ctx.fill();
- ctx.fillStyle="#fff";
- ctx.beginPath();
- ctx.arc(-size*.15,-size*.03,size*.07,0,Math.PI*2);
- ctx.arc(size*.15,-size*.03,size*.07,0,Math.PI*2);
- ctx.fill();
- ctx.fillStyle="#382342";
- ctx.beginPath();
- ctx.arc(-size*.15,-size*.03,size*.035,0,Math.PI*2);
- ctx.arc(size*.15,-size*.03,size*.035,0,Math.PI*2);
- ctx.fill();
- ctx.restore();
+ enemies.push({
+  x,y:-40,baseX:x,baseY:-40,
+  w:34,h:34,type,
+  t:0,phase:Math.random()*6,
+  speed:1.3+stage*.22+Math.random()*.7,
+  targetX:player.x
+ });
 }
 
 function updateEnemies(dt){
@@ -273,299 +236,252 @@ function updateEnemies(dt){
   const e=enemies[i];
   e.t+=dt;
   const t=e.t;
-  const speed=e.speed*(slowTimer>0?.55:1);
+  const s=e.speed;
 
   if(e.type==="zigzag"){
-   e.y+=speed*dt;
-   e.x=e.baseX+Math.sin(t*.09+e.phase)*75;
+   e.y+=s*dt;
+   e.x=e.baseX+Math.sin(t*.12+e.phase)*(75+stage*3);
   }
   else if(e.type==="sine"){
-   e.y+=speed*dt;
-   e.x=e.baseX+Math.sin(t*.045+e.phase)*110;
+   e.y+=s*dt;
+   e.x=e.baseX+Math.sin(t*.045+e.phase)*125;
   }
   else if(e.type==="dive"){
-   if(!e.diveDone && t>45){
-    e.diveDone=true;
-    e.targetX=player.x;
-   }
-   if(e.diveDone && t<90){
-    e.x+=(e.targetX-e.x)*.045;
-    e.y+=speed*2.2*dt;
+   if(t<35){
+    e.y+=s*.7*dt;
+    e.x=e.baseX+Math.sin(t*.06)*35;
    }else{
-    e.y+=speed*dt;
-    e.x=e.baseX+Math.sin(t*.04)*35;
+    e.x+=(e.targetX-e.x)*.045*dt;
+    e.y+=s*2.3*dt;
    }
   }
-  else if(e.type==="swoop"){
-   e.y+=speed*.75*dt;
-   e.x=e.baseX+Math.sin(t*.07)*105;
-   e.y+=Math.cos(t*.035)*.8*dt;
+  else if(e.type==="circle"){
+   e.y+=s*.7*dt;
+   e.x=e.baseX+Math.sin(t*.09)*85;
+   e.y+=Math.cos(t*.09)*.7*dt;
   }
   else{
-   e.y+=speed*dt;
-   e.x+=Math.sin(t*.12)*1.7*dt;
+   e.y+=s*dt;
+   e.x=e.baseX+Math.sin(t*.07)*105;
+   if(t>60)e.x+=Math.sin(t*.18)*2*dt;
   }
 
-  e.x=Math.max(18,Math.min(W-18,e.x));
-
-  drawCat(e.x,e.y,34);
+  e.x=Math.max(20,Math.min(W-20,e.x));
+  drawCat(e.x,e.y,35,"#ff8fba");
 
   if(e.y>H+40){
    enemies.splice(i,1);
+   score+=5;
+   dodgeCount++;
    continue;
   }
 
-  if(invincible<=0 && hit(player,e)){
+  if(invincible<=0&&collision(player,e)){
    enemies.splice(i,1);
    damagePlayer();
   }
  }
 }
 
-// ==============================
-// 攻撃
-// ==============================
-function shoot(){
- if(!running||attackCooldown>0||bossMode&&boss===null)return;
- attackCooldown=12;
- bullets.push({x:player.x,y:player.y-25,speed:9,damage:1});
- bullets.push({x:player.x-13,y:player.y-15,speed:8,damage:1});
- bullets.push({x:player.x+13,y:player.y-15,speed:8,damage:1});
-}
-
-function updateBullets(dt){
- for(let i=bullets.length-1;i>=0;i--){
-  const b=bullets[i];
-  b.y-=b.speed*dt;
-  ctx.fillStyle="#fff17c";
-  ctx.beginPath();ctx.arc(b.x,b.y,5,0,Math.PI*2);ctx.fill();
-
-  if(bossMode&&boss&&hit(b,boss)){
-   boss.hp-=b.damage;
-   bullets.splice(i,1);
-   if(boss.hp<=0)defeatBoss();
-   continue;
-  }
-
-  let removed=false;
-  for(let j=enemies.length-1;j>=0;j--){
-   if(hit(b,enemies[j])){
-    enemies.splice(j,1);
-    bullets.splice(i,1);
-    score+=10;
-    kills++;
-    addParticles(b.x,b.y);
-    removed=true;
-    break;
-   }
-  }
-  if(removed)continue;
-  if(b.y<0)bullets.splice(i,1);
- }
-}
-
-// ==============================
+// =========================
 // ボス
-// ==============================
+// =========================
 function spawnBoss(){
  bossMode=true;
  enemies=[];
- bullets=[];
+ bossTimer=0;
+ bossMaxTime=Math.max(480,900-stage*25);
+
  boss={
-  x:W/2,y:115,w:100,h:75,
-  hp:30+stage*15,
-  maxHp:30+stage*15,
-  t:0,
-  direction:1
+  x:W/2,y:110,w:100,h:90,
+  t:0,dir:1
  };
- $("message").textContent="⚠️ ボスが出現した！倒せ！";
+ $("message").textContent="🐱 巨大ネコボスがあらわれた！逃げろ！";
+ $("bossBox").style.visibility="visible";
+ $("bossHp").style.width="100%";
 }
 
 function updateBoss(dt){
  if(!boss)return;
  boss.t+=dt;
- boss.x+=boss.direction*(1.5+stage*.15)*dt;
- if(boss.x>W-65||boss.x<65)boss.direction*=-1;
- boss.y=105+Math.sin(boss.t*.035)*22;
+ bossTimer+=dt;
 
- drawCat(boss.x,boss.y,90,"#bd7cff");
+ boss.x+=boss.dir*(1.6+stage*.12)*dt;
+ if(boss.x>W-70||boss.x<70)boss.dir*=-1;
+ boss.y=105+Math.sin(boss.t*.035)*28;
 
- // ボスの攻撃
- if(Math.floor(boss.t)%65===0){
-  for(let i=-2;i<=2;i++){
-   enemyBullets.push({
-    x:boss.x,y:boss.y+25,
-    vx:i*1.25,vy:3+stage*.12
+ drawCat(boss.x,boss.y,105,"#bd8bff");
+
+ // ボスの体当たり予告
+ if(Math.floor(boss.t)%170<2){
+  boss.targetX=player.x;
+ }
+
+ // ボスの左右移動に合わせて攻撃を回避
+ // ボスの周囲に危険な星を出す
+ if(Math.floor(boss.t)%55===0){
+  for(let i=0;i<5;i++){
+   particles.push({
+    x:boss.x+(i-2)*22,
+    y:boss.y+35,
+    vx:(i-2)*.8,
+    vy:2.4+stage*.12,
+    life:100,
+    danger:true
    });
   }
  }
- if(Math.floor(boss.t)%110===0){
-  enemyBullets.push({
-   x:boss.x,y:boss.y+25,
-   vx:(player.x-boss.x)*.012,vy:4
-  });
+
+ // ボスの残り時間をHPゲージとして表示
+ const remain=Math.max(0,1-bossTimer/bossMaxTime);
+ $("bossHp").style.width=(remain*100)+"%";
+
+ if(bossTimer>=bossMaxTime){
+  defeatBoss();
  }
- $("bossHp").style.width=Math.max(0,boss.hp/boss.maxHp*100)+"%";
 }
 
 function defeatBoss(){
  if(!boss)return;
  boss=null;
  bossMode=false;
- enemyBullets=[];
+ particles=particles.filter(p=>!p.danger);
  score+=500*stage;
  life=Math.min(5,life+1);
  stage++;
- kills=0;
- $("message").textContent="🎉 ボス撃破！次のステージへ！";
+ dodgeCount=0;
+ $("bossBox").style.visibility="hidden";
+ $("message").textContent="🎉 ボスをよけきった！次のステージへ！";
  updateUI();
- addParticles(W/2,120,45);
+ addParticles(W/2,120,35);
 
  setTimeout(()=>{
-  if(!running)return;
-  $("message").textContent="STAGE "+stage+" START!";
- },1000);
-}
-
-// ==============================
-// 敵の弾
-// ==============================
-function updateEnemyBullets(dt){
- for(let i=enemyBullets.length-1;i>=0;i--){
-  const b=enemyBullets[i];
-  b.x+=b.vx*dt;
-  b.y+=b.vy*dt;
-  ctx.fillStyle="#ff668b";
-  ctx.beginPath();ctx.arc(b.x,b.y,7,0,Math.PI*2);ctx.fill();
-
-  if(invincible<=0&&hit(b,player)){
-   enemyBullets.splice(i,1);
-   damagePlayer();
-   continue;
+  if(running){
+   $("message").textContent="STAGE "+stage+" スタート！";
   }
-  if(b.y>H+20||b.x<0||b.x>W)enemyBullets.splice(i,1);
- }
+ },1200);
 }
 
-// ==============================
-// アイテム
-// ==============================
-function createItem(x,y){
- const types=["heart","shield","slow","star"];
- items.push({x,y,type:types[Math.floor(Math.random()*4)],speed:2});
-}
-function updateItems(dt){
- for(let i=items.length-1;i>=0;i--){
-  const it=items[i];
-  it.y+=it.speed*dt;
-  const symbols={heart:"❤️",shield:"🛡️",slow:"🐢",star:"⭐"};
-  ctx.font="25px sans-serif";
-  ctx.textAlign="center";
-  ctx.fillText(symbols[it.type],it.x,it.y);
-
-  if(hit(it,player)){
-   if(it.type==="heart")life=Math.min(5,life+1);
-   if(it.type==="shield")invincible=300;
-   if(it.type==="slow")slowTimer=300;
-   if(it.type==="star")score+=100;
-   items.splice(i,1);
-   updateUI();
-  }else if(it.y>H+20)items.splice(i,1);
- }
+// =========================
+// 当たり判定
+// =========================
+function collision(a,b){
+ return Math.abs(a.x-b.x)<((a.w||10)+(b.w||10))*.43&&
+ Math.abs(a.y-b.y)<((a.h||10)+(b.h||10))*.43;
 }
 
-// ==============================
-// ダメージ・当たり判定
-// ==============================
-function hit(a,b){
- return Math.abs(a.x-b.x)<((a.w||10)+(b.w||10))*.45 &&
-        Math.abs(a.y-b.y)<((a.h||10)+(b.h||10))*.45;
-}
 function damagePlayer(){
- if(invincible>0)return;
+ if(invincible>0||!running)return;
  life--;
  invincible=100;
- updateUI();
  addParticles(player.x,player.y,15);
+ updateUI();
  if(life<=0)endGame();
 }
 
+// =========================
+// 星・危険物・演出
+// =========================
 function addParticles(x,y,count=10){
  for(let i=0;i<count;i++){
   particles.push({
-   x,y,vx:(Math.random()-.5)*7,
-   vy:(Math.random()-.5)*7,
-   life:25+Math.random()*20
+   x,y,vx:(Math.random()-.5)*6,
+   vy:(Math.random()-.5)*6,
+   life:25+Math.random()*20,
+   danger:false
   });
  }
 }
+
 function updateParticles(dt){
  for(let i=particles.length-1;i>=0;i--){
   const p=particles[i];
-  p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
-  ctx.fillStyle="#ffe58a";
-  ctx.globalAlpha=Math.max(0,p.life/40);
-  ctx.fillRect(p.x,p.y,5,5);
-  ctx.globalAlpha=1;
-  if(p.life<=0)particles.splice(i,1);
+  p.x+=p.vx*dt;
+  p.y+=p.vy*dt;
+  p.life-=dt;
+
+  if(p.danger){
+   ctx.fillStyle="#ffdf68";
+   ctx.beginPath();
+   ctx.arc(p.x,p.y,8,0,Math.PI*2);
+   ctx.fill();
+
+   if(invincible<=0&&collision(player,{x:p.x,y:p.y,w:15,h:15})){
+    p.life=0;
+    damagePlayer();
+   }
+  }else{
+   ctx.fillStyle="#ffe58a";
+   ctx.globalAlpha=Math.max(0,p.life/40);
+   ctx.fillRect(p.x,p.y,5,5);
+   ctx.globalAlpha=1;
+  }
+
+  if(p.life<=0||p.y>H+20)particles.splice(i,1);
  }
 }
 
-// ==============================
-// 背景
-// ==============================
 function drawBackground(dt){
- ctx.fillStyle="#201d3d";
+ ctx.fillStyle="#282044";
  ctx.fillRect(0,0,W,H);
- ctx.fillStyle="#fff";
+
  for(const s of stars){
   s.y+=s.speed*dt;
-  if(s.y>H){s.y=0;s.x=Math.random()*W;}
-  ctx.globalAlpha=.35+s.size*.2;
+  if(s.y>H){
+   s.y=0;
+   s.x=Math.random()*W;
+  }
+  ctx.fillStyle="rgba(255,255,255,.65)";
   ctx.fillRect(s.x,s.y,s.size,s.size);
  }
- ctx.globalAlpha=1;
 }
 
-// ==============================
+// =========================
 // UI
-// ==============================
+// =========================
 function updateUI(){
  $("score").textContent=score;
  $("life").textContent=life;
  $("stage").textContent=stage;
 }
 
-// ==============================
+// =========================
 // ゲーム開始
-// ==============================
+// =========================
 function startGame(){
  if(running)return;
+
  running=true;
- gameOver=false;
  saved=false;
- score=0;life=3;stage=1;kills=0;
- boss=null;bossMode=false;
- enemies=[];bullets=[];enemyBullets=[];
- items=[];particles=[];
- frame=0;invincible=0;slowTimer=0;
- attackCooldown=0;
- player=makePlayer();
+ score=0;
+ life=3;
+ stage=1;
+ frame=0;
+ invincible=0;
+ dodgeCount=0;
+ boss=null;
+ bossMode=false;
+ bossTimer=0;
+ enemies=[];
+ particles=[];
+ player=createPlayer();
+
  $("overlay").style.display="none";
- $("bossHp").style.width="100%";
- $("message").textContent="敵を倒してボスを出現させよう！";
+ $("bossBox").style.visibility="hidden";
+ $("message").textContent="敵ネコをよけよう！";
  updateUI();
- startMusic();
+
  lastTime=performance.now();
- cancelAnimationFrame(animationId);
- animationId=requestAnimationFrame(loop);
+ cancelAnimationFrame(raf);
+ raf=requestAnimationFrame(loop);
 }
 
-// ==============================
-// メインループ
-// ==============================
+// =========================
+// ゲームループ
+// =========================
 function loop(now){
  if(!running)return;
+
  const dt=Math.min((now-lastTime)/16.67,2);
  lastTime=now;
  frame++;
@@ -577,51 +493,49 @@ function loop(now){
  player.x=Math.max(25,Math.min(W-25,player.x));
 
  if(invincible>0)invincible-=dt;
- if(slowTimer>0)slowTimer-=dt;
- if(attackCooldown>0)attackCooldown-=dt;
 
  drawPlayer();
 
- if(frame%Math.max(25,75-stage*3)===0&&!bossMode){
+ // 敵の出現
+ if(!bossMode&&frame%Math.max(24,75-stage*4)===0){
   createEnemy();
  }
 
  updateEnemies(dt);
- updateBullets(dt);
- updateEnemyBullets(dt);
- updateItems(dt);
- updateParticles(dt);
 
  if(bossMode)updateBoss(dt);
 
- if(!bossMode&&kills>=10)spawnBoss();
+ updateParticles(dt);
 
- // アイテムを時々出現
- if(frame%450===0&&!bossMode){
-  createItem(30+Math.random()*(W-60),-10);
+ // 一定数の敵をよけたらボス登場
+ if(!bossMode&&dodgeCount>=10+stage*2){
+  spawnBoss();
+ }
+
+ // スコアは生存時間でも加算
+ if(frame%30===0){
+  score+=1;
+  updateUI();
  }
 
  if(running){
-  animationId=requestAnimationFrame(loop);
+  raf=requestAnimationFrame(loop);
  }
 }
 
-// ==============================
+// =========================
 // ゲーム終了
-// ==============================
+// =========================
 function endGame(){
  if(!running)return;
  running=false;
- gameOver=true;
- cancelAnimationFrame(animationId);
- stopMusic();
+ cancelAnimationFrame(raf);
 
  $("title").textContent="ゲームオーバー！";
  $("description").innerHTML=
-  "最終スコア："+score+"<br>到達ステージ："+stage;
+  "スコア："+score+"<br>到達ステージ："+stage;
  $("start").textContent="もう一度プレイ";
  $("overlay").style.display="flex";
- $("bossHp").style.width="0%";
 
  if(!saved){
   saved=true;
@@ -629,14 +543,15 @@ function endGame(){
  }
 }
 
-// ==============================
+// =========================
 // ランキング
-// ==============================
+// =========================
 async function loadRanking(){
  const area=$("ranking");
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),6000);
+
  try{
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),6000);
   const res=await fetch(
    SUPABASE_URL+"/rest/v1/scores?select=nickname,score&order=score.desc&limit=10",
    {
@@ -647,30 +562,35 @@ async function loadRanking(){
     signal:controller.signal
    }
   );
-  clearTimeout(timer);
-  if(!res.ok)throw new Error("ランキング取得失敗");
+  if(!res.ok)throw new Error("取得失敗");
   const data=await res.json();
+
   area.innerHTML="<b>🏆 TOP10ランキング</b><br>";
   data.forEach((r,i)=>{
    area.innerHTML+=(i+1)+"位 "+escapeHTML(r.nickname)+"："+r.score+"点<br>";
   });
   if(data.length===0)area.innerHTML+="まだ記録がありません";
  }catch(e){
-  area.innerHTML="ランキングを読み込めませんでした";
+  area.textContent="ランキングを読み込めませんでした";
+ }finally{
+  clearTimeout(timer);
  }
 }
+
 function escapeHTML(s){
  return String(s).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
  }[c]));
 }
 
 async function saveScore(){
+ const nickname=$("nickname").value.trim()||"ねこプレイヤー";
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),7000);
+
  try{
-  const nickname=$("nickname").value.trim()||"ねこプレイヤー";
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),7000);
-  await fetch(SUPABASE_URL+"/rest/v1/scores",{
+  const res=await fetch(SUPABASE_URL+"/rest/v1/scores",{
    method:"POST",
    headers:{
     "apikey":SUPABASE_KEY,
@@ -681,64 +601,67 @@ async function saveScore(){
    body:JSON.stringify({nickname,score}),
    signal:controller.signal
   });
-  clearTimeout(timer);
-  loadRanking();
+  if(res.ok)loadRanking();
  }catch(e){
-  console.log("スコア送信に失敗しました",e);
+  console.log("スコア送信失敗",e);
+ }finally{
+  clearTimeout(timer);
  }
 }
 
-// ==============================
+// =========================
 // 操作
-// ==============================
-function holdButton(id,onDown,onUp){
+// =========================
+function holdButton(id,down,up){
  const el=$(id);
  el.addEventListener("pointerdown",e=>{
-  e.preventDefault();onDown();
+  e.preventDefault();
+  down();
  });
  ["pointerup","pointerleave","pointercancel"].forEach(ev=>{
-  el.addEventListener(ev,e=>{e.preventDefault();onUp();});
+  el.addEventListener(ev,e=>{
+   e.preventDefault();
+   up();
+  });
  });
 }
+
 holdButton("left",()=>moveLeft=true,()=>moveLeft=false);
 holdButton("right",()=>moveRight=true,()=>moveRight=false);
-holdButton("attack",()=>shoot(),()=>{});
 
-$("start").addEventListener("click",()=>{
- startGame();
-});
+$("start").addEventListener("click",startGame);
 
 canvas.addEventListener("pointerdown",e=>{
  if(!running)return;
  pointerDown=true;
- moveToPointer(e);
+ movePointer(e);
 });
 canvas.addEventListener("pointermove",e=>{
- if(pointerDown&&running)moveToPointer(e);
+ if(pointerDown&&running)movePointer(e);
 });
 canvas.addEventListener("pointerup",()=>pointerDown=false);
 canvas.addEventListener("pointercancel",()=>pointerDown=false);
 
-function moveToPointer(e){
- const rect=canvas.getBoundingClientRect();
- const x=(e.clientX-rect.left)/rect.width*W;
- player.x=Math.max(25,Math.min(W-25,x));
+function movePointer(e){
+ const r=canvas.getBoundingClientRect();
+ player.x=Math.max(25,Math.min(W-25,(e.clientX-r.left)/r.width*W));
 }
 
 document.addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft"||e.key==="a")moveLeft=true;
- if(e.key==="ArrowRight"||e.key==="d")moveRight=true;
- if(e.code==="Space")shoot();
+ if(e.key==="ArrowLeft")moveLeft=true;
+ if(e.key==="ArrowRight")moveRight=true;
 });
 document.addEventListener("keyup",e=>{
- if(e.key==="ArrowLeft"||e.key==="a")moveLeft=false;
- if(e.key==="ArrowRight"||e.key==="d")moveRight=false;
+ if(e.key==="ArrowLeft")moveLeft=false;
+ if(e.key==="ArrowRight")moveRight=false;
 });
 
-// ==============================
-// 起動時
-// ==============================
+// =========================
+// 起動
+// =========================
+$("bossBox").style.visibility="hidden";
 loadRanking();
+
 </script>
 </body>
 </html>
