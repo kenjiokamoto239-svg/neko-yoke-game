@@ -15,18 +15,21 @@ h1{margin:16px 0;color:#ff8b70}
 .obstacle{position:absolute;top:-50px;font-size:36px}
 #message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#ffffffed;font-size:21px;font-weight:bold;z-index:5;padding:12px}
 button{border:0;border-radius:30px;background:#ff987e;color:white;padding:13px 24px;font-size:18px;font-weight:bold;margin:7px}
-#ranking{font-size:14px;line-height:1.8;background:#fff;border-radius:14px;padding:8px 18px;margin:5px 0;min-width:210px}
+#ranking{font-size:14px;line-height:1.8;background:#fff;border-radius:14px;padding:8px 18px;margin:5px auto;max-width:340px}
 .controls{display:flex;justify-content:center;gap:35px;margin:12px}
 .controls button{width:110px}
 .small{font-size:14px;color:#8b7770}
+input{font-size:16px;padding:10px;border:2px solid #ffc1ad;border-radius:12px;width:180px;text-align:center}
 </style>
 </head>
 <body>
 <h1>🐱 ねこをよけろ！</h1>
+
 <div class="info">
 <div>⭐ <span id="score">0</span></div>
 <div>⏱ <span id="time">30</span>秒</div>
 </div>
+
 <div id="game">
 <div id="cat">🐱</div>
 <div id="message">
@@ -36,55 +39,153 @@ button{border:0;border-radius:30px;background:#ff987e;color:white;padding:13px 2
 <button id="start">ゲームスタート</button>
 </div>
 </div>
+
 <div class="controls">
 <button id="left">⬅ 左</button>
 <button id="right">右 ➡</button>
 </div>
+
 <p class="small">左右のボタンでネコを動かそう！</p>
-<h2>🏆 ランキング TOP5</h2>
-<div id="ranking"></div>
+
+<h2>🐾 ニックネーム</h2>
+<input id="nickname" maxlength="12" placeholder="名前を入力" value="ねこさん">
+
+<h2>🌍 オンラインランキング TOP10</h2>
+<p class="small" id="onlineStatus">ランキングを読み込み中...</p>
+<div id="ranking">読み込み中...</div>
+
+<h2>🏆 自分の記録 TOP5</h2>
+<div id="localRanking"></div>
+
 <script>
+const SUPABASE_URL="https://svldhucomfbrwqrotral.supabase.co";
+const SUPABASE_KEY="sb_publishable_mGhPfK18QgGOTG2BaO9Udg_0vXZrIgQ";
+
 const game=document.getElementById("game");
 const cat=document.getElementById("cat");
 const message=document.getElementById("message");
 const scoreText=document.getElementById("score");
 const timeText=document.getElementById("time");
 const bestText=document.getElementById("best");
-const rankingBox=document.getElementById("ranking");
+const rankingBox=document.getElementById("localRanking");
+const onlineBox=document.getElementById("ranking");
+const onlineStatus=document.getElementById("onlineStatus");
+
 let x=50,score=0,time=30,playing=false,items=[],timer,spawn;
 let records=[];
-try{records=JSON.parse(localStorage.getItem("nekoRecords")||"[]");}catch(e){records=[];}
+
+try{
+ records=JSON.parse(localStorage.getItem("nekoRecords")||"[]");
+}catch(e){records=[];}
+
 function saveRecords(){
  localStorage.setItem("nekoRecords",JSON.stringify(records));
 }
-function showRanking(){
+
+function showLocalRanking(){
  rankingBox.innerHTML=records.length?
- records.slice(0,5).map((v,i)=>`${["🥇","🥈","🥉","4位","5位"][i]}　${v}点`).join("<br>"):
- "まだ記録がありません";
+ records.slice(0,5).map((v,i)=>
+ `${["🥇","🥈","🥉","4位","5位"][i]}　${v}点`
+ ).join("<br>"):"まだ記録がありません";
  bestText.textContent=records.length?records[0]:0;
 }
-showRanking();
+
+async function loadOnlineRanking(){
+ try{
+  const response=await fetch(
+   SUPABASE_URL+"/rest/v1/scores?select=nickname,score&order=score.desc,created_at.asc&limit=10",
+   {
+    headers:{
+     "apikey":SUPABASE_KEY,
+     "Authorization":"Bearer "+SUPABASE_KEY
+    }
+   }
+  );
+
+  if(!response.ok)throw new Error("読み込み失敗");
+
+  const data=await response.json();
+
+  onlineBox.innerHTML="";
+  if(data.length===0){
+   onlineBox.textContent="まだランキング記録がありません";
+  }else{
+   data.forEach((item,i)=>{
+    const row=document.createElement("div");
+    row.textContent=
+     ["🥇","🥈","🥉"][i]||`${i+1}位`+"　";
+    row.textContent+=` ${item.nickname}　${item.score}点`;
+    onlineBox.appendChild(row);
+   });
+  }
+  onlineStatus.textContent="🌍 最新ランキング";
+ }catch(e){
+  onlineStatus.textContent="ランキングを読み込めませんでした";
+  onlineBox.textContent="通信を確認して再読み込みしてください";
+ }
+}
+
+async function submitOnlineScore(value){
+ const nickname=document.getElementById("nickname").value.trim()||"ねこさん";
+
+ try{
+  const response=await fetch(
+   SUPABASE_URL+"/rest/v1/scores",
+   {
+    method:"POST",
+    headers:{
+     "apikey":SUPABASE_KEY,
+     "Authorization":"Bearer "+SUPABASE_KEY,
+     "Content-Type":"application/json",
+     "Prefer":"return=minimal"
+    },
+    body:JSON.stringify({
+     nickname:nickname,
+     score:value
+    })
+   }
+  );
+
+  if(!response.ok)throw new Error("投稿失敗");
+
+  onlineStatus.textContent="🎉 ランキングに登録しました！";
+  await loadOnlineRanking();
+ }catch(e){
+  onlineStatus.textContent="スコアを送信できませんでした";
+ }
+}
+
+showLocalRanking();
+loadOnlineRanking();
+
 function move(dir){
  if(!playing)return;
  x=Math.max(8,Math.min(92,x+dir*12));
  cat.style.left=x+"%";
 }
+
 document.getElementById("left").onclick=()=>move(-1);
 document.getElementById("right").onclick=()=>move(1);
+
 function start(){
- clearInterval(timer);clearInterval(spawn);
- items.forEach(o=>o.el.remove());items=[];
+ clearInterval(timer);
+ clearInterval(spawn);
+ items.forEach(o=>o.el.remove());
+ items=[];
  x=50;score=0;time=30;playing=true;
  cat.style.left=x+"%";
  scoreText.textContent=score;
  timeText.textContent=time;
  message.style.display="none";
  spawn=setInterval(createItem,700);
+
  timer=setInterval(()=>{
-  time--;timeText.textContent=time;
+  time--;
+  timeText.textContent=time;
   if(time<=0)end();
  },1000);
 }
+
 function createItem(){
  if(!playing)return;
  const el=document.createElement("div");
@@ -94,23 +195,31 @@ function createItem(){
  game.appendChild(el);
  items.push({el,y:-45});
 }
+
 function end(){
  if(!playing)return;
  playing=false;
- clearInterval(timer);clearInterval(spawn);
+ clearInterval(timer);
+ clearInterval(spawn);
+
  records.push(score);
  records.sort((a,b)=>b-a);
  records=records.slice(0,5);
  saveRecords();
- showRanking();
+ showLocalRanking();
+
+ submitOnlineScore(score);
+
  const best=records[0]||0;
- message.innerHTML=`<div>🎉 ゲーム終了！</div>
+ message.innerHTML=`
+ <div>🎉 ゲーム終了！</div>
  <p>今回のスコア：${score}点</p>
  <p>🏆 自己ベスト：${best}点</p>
  <p>${score===best?"✨ ベスト記録更新！":"次は記録更新を目指そう！"}</p>
  <button onclick="start()">もう一度遊ぶ</button>`;
  message.style.display="flex";
 }
+
 function loop(){
  if(playing){
   items.forEach(o=>{
@@ -118,18 +227,24 @@ function loop(){
    o.el.style.top=o.y+"px";
    const a=o.el.getBoundingClientRect();
    const b=cat.getBoundingClientRect();
-   if(a.bottom>b.top+8&&a.top<b.bottom&&a.right>b.left+8&&a.left<b.right-8){
+
+   if(a.bottom>b.top+8&&a.top<b.bottom&&
+      a.right>b.left+8&&a.left<b.right-8){
     end();
    }
+
    if(o.y>game.clientHeight){
-    score++;scoreText.textContent=score;
-    o.el.remove();o.dead=true;
+    score++;
+    scoreText.textContent=score;
+    o.el.remove();
+    o.dead=true;
    }
   });
   items=items.filter(o=>!o.dead);
  }
  requestAnimationFrame(loop);
 }
+
 document.getElementById("start").onclick=start;
 loop();
 </script>
